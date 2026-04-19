@@ -79,6 +79,18 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, result);
     }
 
+    // Delete endpoint
+    if (req.method === 'DELETE' && pathname.startsWith('/api/downloads/')) {
+      const id = pathname.split('/')[3];
+      const body = await readJson(req);
+      const deleteFiles = body.deleteFiles === true;
+      const result = manager.delete(id, deleteFiles);
+      if (result.error) {
+        return sendJson(res, 400, result);
+      }
+      return sendJson(res, 200, result);
+    }
+
     if (req.method === 'GET') {
       return serveStatic(pathname, res);
     }

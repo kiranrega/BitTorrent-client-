@@ -154,6 +154,42 @@ module.exports = class DownloadManager {
     return { success: true };
   }
 
+  delete(id, deleteFiles = false) {
+    const job = this._jobs.get(id);
+    const run = this._downloads.get(id);
+    
+    if (!job) {
+      return { error: 'Download not found' };
+    }
+
+    // Stop the download if running
+    if (run && run.stop) {
+      run.stop();
+    }
+
+    // Delete the downloaded file if requested
+    if (deleteFiles && job.outputPath) {
+      try {
+        if (fs.existsSync(job.outputPath)) {
+          fs.unlinkSync(job.outputPath);
+          console.log(`🗑️ Deleted file: ${job.outputPath}`);
+        }
+      } catch (err) {
+        console.error(`Warning: Could not delete file ${job.outputPath}:`, err.message);
+        // Continue deletion even if file deletion fails
+      }
+    }
+
+    // Remove from jobs and downloads maps
+    this._jobs.delete(id);
+    this._downloads.delete(id);
+
+    // Broadcast deletion to all clients by sending empty job event
+    this._broadcast({ id, type: 'deleted' });
+    
+    return { success: true, deleted: true };
+  }
+
   _broadcast(job) {
     const payload = `data: ${JSON.stringify({ type: 'job', job })}\n\n`;
     this._clients.forEach((client) => client.write(payload));
