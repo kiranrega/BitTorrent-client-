@@ -15,29 +15,52 @@ const util = require('./util');
  *   3. Send announce request with connection ID + torrent info
  *   4. Receive announce response with list of peers
  */
-module.exports.getPeers = (torrent, callback) => {
+module.exports.getPeers = (torrent, callback, onError = () => {}) => {
   const socket = dgram.createSocket('udp4');
   const url = torrent.announce.toString('utf8');
+  // console.log('📡 Starting tracker connection to:', url);
+  let settled = false;
+
+  // Add timeout to prevent hanging
+  const timeout = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    console.error('⏰ Tracker timeout - no response received');
+    socket.close();
+    onError(new Error('Tracker timeout - no response received'));
+  }, 5000);
 
   // Step 1: send connect request
   udpSend(socket, buildConnReq(), url);
 
   socket.on('message', response => {
+    if (settled && respType(response) !== 'announce') return;
+    // console.log('📨 Received response, action:', respType(response), 'size:', response.length);
     if (respType(response) === 'connect') {
       // Step 2: parse connect response, extract connection ID
       const connResp = parseConnResp(response);
+      // console.log('✅ Connected! Connection ID:', connResp.connectionId.toString('hex'));
       // Step 3: send announce request
       const announceReq = buildAnnounceReq(connResp.connectionId, torrent);
       udpSend(socket, announceReq, url);
     } else if (respType(response) === 'announce') {
+      if (settled) return;
+      settled = true;
       // Step 4: parse announce response, pass peers to callback
       const announceResp = parseAnnounceResp(response);
+      // console.log('🔗 Found peers:', announceResp.peers.length, 'seeders:', announceResp.seeders);
+      clearTimeout(timeout);
+      socket.close();
       callback(announceResp.peers);
     }
   });
 
   socket.on('error', (err) => {
-    console.error('Tracker socket error:', err.message);
+    if (settled) return;
+    settled = true;
+    clearTimeout(timeout);
+    console.error('❌ Tracker socket error:', err.message);
+    onError(err);
   });
 };
 
@@ -46,7 +69,12 @@ module.exports.getPeers = (torrent, callback) => {
 /** Sends a UDP message to the given raw URL. */
 function udpSend(socket, message, rawUrl, callback = () => {}) {
   const url = urlParse(rawUrl);
-  socket.send(message, 0, message.length, url.port, url.host, callback);
+  // console.log('🔍 Parsed URL:', { host: url.host, port: url.port, hostname: url.hostname });
+  // Extract port as number (url.parse returns string with colon sometimes)
+  const port = parseInt(url.port) || 1337;
+  const host = url.hostname || url.host;
+  // console.log(`📤 Sending ${message.length} bytes to ${host}:${port}`);
+  socket.send(message, 0, message.length, port, host, callback);
 }
 
 /**

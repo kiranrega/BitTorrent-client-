@@ -4,7 +4,8 @@
   "description": "A simple BitTorrent client built from scratch in Node.js",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "web": "node server.js"
   },
   "dependencies": {
     "bencode": "^2.0.3"

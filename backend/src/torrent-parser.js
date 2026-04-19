@@ -16,19 +16,27 @@ module.exports.open = (filepath) => {
   return bencode.decode(fs.readFileSync(filepath));
 };
 
+module.exports.decode = (data) => {
+  return bencode.decode(data);
+};
+
 /**
  * Returns the total size of the torrent's file(s) as an 8-byte big-endian buffer.
  * Supports both single-file and multi-file torrents.
  * Uses Node.js native BigInt to avoid the `bignum` native dependency.
  */
 module.exports.size = (torrent) => {
-  const size = torrent.info.files
-    ? torrent.info.files.map(file => file.length).reduce((a, b) => a + b)
-    : torrent.info.length;
+  const size = module.exports.sizeBytes(torrent);
 
   const buf = Buffer.alloc(8);
   buf.writeBigUInt64BE(BigInt(size));
   return buf;
+};
+
+module.exports.sizeBytes = (torrent) => {
+  return torrent.info.files
+    ? torrent.info.files.map(file => file.length).reduce((a, b) => a + b, 0)
+    : torrent.info.length;
 };
 
 /**
@@ -45,9 +53,7 @@ module.exports.infoHash = (torrent) => {
  * All pieces are `piece length` bytes long except possibly the last one.
  */
 module.exports.pieceLen = (torrent, pieceIndex) => {
-  const totalLength = torrent.info.files
-    ? torrent.info.files.map(f => f.length).reduce((a, b) => a + b)
-    : torrent.info.length;
+  const totalLength = module.exports.sizeBytes(torrent);
 
   const pieceLength = torrent.info['piece length'];
   const lastPieceLength = totalLength % pieceLength;

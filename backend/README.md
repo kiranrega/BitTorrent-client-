@@ -43,6 +43,28 @@ node index.js ubuntu.torrent
 
 The downloaded file will be saved in the **current directory** with the filename stored inside the torrent.
 
+## Web UI
+
+You can now run the same backend downloader behind a browser UI:
+
+```bash
+npm run web
+```
+
+Then open:
+
+```text
+http://127.0.0.1:3000
+```
+
+From the UI you can:
+
+- Upload a `.torrent` file directly from the browser
+- Start a download on the existing Node.js backend
+- Watch live progress, speed, peer count, and output path
+
+Downloads started from the UI are saved into the `downloads/` directory.
+
 ---
 
 ## How It Works
@@ -58,6 +80,9 @@ index.js
   └── src/Pieces.js            — Tracks requested/received blocks; handles retry logic
   └── src/Queue.js             — Per-peer queue of piece blocks to request
   └── src/util.js              — Generates a unique peer ID for this client
+server.js                      — HTTP server for the browser UI + API
+public/                        — Static frontend assets
+src/download-manager.js        — In-memory job manager for live UI updates
 ```
 
 ### Protocol Flow
@@ -74,6 +99,7 @@ index.js
 - **Per-peer `Queue`** — Each peer has its own queue; we request one block at a time to let faster peers do more work.
 - **Recovery logic** — If all pieces were requested but some never arrived (dropped connections), `Pieces.needed()` resets and allows re-requesting.
 - **No `bignum` dependency** — Uses Node.js built-in `BigInt` + `Buffer.writeBigUInt64BE` instead.
+- **Live browser integration** — The web UI uses HTTP for starting jobs and Server-Sent Events for streaming progress updates.
 
 ---
 
@@ -91,10 +117,16 @@ index.js
 ```
 bittorrent-client/
 ├── index.js              # Entry point — opens torrent, calls download()
+├── server.js             # Web server for the browser UI
 ├── package.json
+├── public/
+│   ├── app.css
+│   ├── app.js
+│   └── index.html
 ├── README.md
 └── src/
     ├── download.js        # TCP peer connections, wire protocol, file writing
+    ├── download-manager.js# Tracks web-triggered download jobs
     ├── message.js         # Message builders and parser
     ├── Pieces.js          # Block-level download state tracker
     ├── Queue.js           # Per-peer request queue
