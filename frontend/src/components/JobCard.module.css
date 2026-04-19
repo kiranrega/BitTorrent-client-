@@ -256,6 +256,17 @@
   color: white;
 }
 
+.btn.delete {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.btn.delete:hover:not(:disabled) {
+  border-color: var(--red);
+  background: var(--red);
+  color: white;
+}
+
 @media (max-width: 640px) {
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stat:nth-child(2) { border-right: none; }

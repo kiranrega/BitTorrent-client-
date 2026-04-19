@@ -47,6 +47,47 @@ export default function JobCard({ job }) {
     }
   }
 
+  const handleDelete = async (deleteFiles) => {
+    setIsLoading(true)
+    try {
+      const response = await fetch(`/api/downloads/${job.id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deleteFiles })
+      })
+      if (!response.ok) {
+        const err = await response.json()
+        console.error('Failed to delete download:', err)
+      }
+    } catch (err) {
+      console.error('Error during delete:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const openDeleteDialog = () => {
+    if (isDone) {
+      // For completed downloads, ask if they want to delete the file
+      const shouldDelete = window.confirm(
+        `Delete "${job.name}"?\n\nClick OK to delete the job and downloaded file.\nClick Cancel to only remove from list.`
+      )
+      if (shouldDelete) {
+        handleDelete(true)
+      } else {
+        handleDelete(false)
+      }
+    } else {
+      // For active downloads, just confirm deletion
+      const confirmed = window.confirm(
+        `Delete "${job.name}"?\n\nThis will stop the download and remove it from the list.`
+      )
+      if (confirmed) {
+        handleDelete(false)
+      }
+    }
+  }
+
   return (
     <article ref={cardRef} className={`${styles.card} ${isDone ? styles.done : ''} ${isError ? styles.err : ''}`}>
       {/* Top row */}
@@ -118,6 +159,28 @@ export default function JobCard({ job }) {
             title="Stop download"
           >
             ⏹ Stop
+          </button>
+          <button
+            className={`${styles.btn} ${styles.delete}`}
+            onClick={openDeleteDialog}
+            disabled={isLoading}
+            title="Delete download"
+          >
+            🗑 Delete
+          </button>
+        </div>
+      )}
+
+      {/* Delete button for completed/stopped/error downloads */}
+      {(isDone || isStopped || isError) && (
+        <div className={styles.controls}>
+          <button
+            className={`${styles.btn} ${styles.delete}`}
+            onClick={openDeleteDialog}
+            disabled={isLoading}
+            title="Delete download"
+          >
+            🗑 Delete
           </button>
         </div>
       )}

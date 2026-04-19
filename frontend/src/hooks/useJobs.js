@@ -16,6 +16,10 @@ export function useJobs() {
     })
   }, [])
 
+  const deleteJob = useCallback((jobId) => {
+    setJobs(prev => prev.filter(j => j.id !== jobId))
+  }, [])
+
   const fetchJobs = useCallback(async () => {
     try {
       const res = await fetch('/api/downloads')
@@ -53,6 +57,8 @@ export function useJobs() {
         setJobs(payload.jobs || [])
       } else if (payload.type === 'job') {
         upsertJob(payload.job)
+      } else if (payload.type === 'deleted') {
+        deleteJob(payload.id)
       }
     }
 
@@ -62,7 +68,7 @@ export function useJobs() {
       es.close()
       if (pollRef.current) clearInterval(pollRef.current)
     }
-  }, [fetchJobs, upsertJob])
+  }, [fetchJobs, upsertJob, deleteJob])
 
   const startDownload = useCallback(async (file) => {
     const buffer = await file.arrayBuffer()
