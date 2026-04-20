@@ -10,9 +10,9 @@ const CONFIG = {
 export default function LiveIndicator({ status }) {
   const { label, color, pulse } = CONFIG[status] || CONFIG.connecting
   return (
-    <div className={styles.root}>
+    <div className={styles.root} style={{ '--live-color': color }}>
       <span className={`${styles.dot} ${pulse ? styles.pulse : ''}`} style={{ background: color }}/>
-      <span className={styles.label} style={{ color }}>{label}</span>
+      <span className={styles.label}>{label}</span>
     </div>
   )
 }

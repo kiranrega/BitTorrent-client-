@@ -29,7 +29,7 @@ export default function UploadZone({ onStart }) {
     e.preventDefault()
     if (!file) { setStatus({ type: 'err', msg: 'Choose a .torrent file first.' }); return }
 
-    setStatus({ type: 'loading', msg: 'Sending to backend…' })
+      setStatus({ type: 'loading', msg: 'Sending to backend…' })
     try {
       const job = await onStart(file)
       setStatus({ type: 'ok', msg: `Started: ${job.name}` })
@@ -68,10 +68,10 @@ export default function UploadZone({ onStart }) {
           )}
         </div>
         <p className={styles.label}>
-          {file ? file.name : 'Drop .torrent here or click to browse'}
+          {file ? file.name : 'Drop a torrent file here'}
         </p>
         <p className={styles.sub}>
-          {file ? `${(file.size / 1024).toFixed(1)} KB` : 'Only .torrent files accepted'}
+          {file ? `${(file.size / 1024).toFixed(1)} KB ready for handoff` : 'or click to browse from your machine'}
         </p>
       </div>
 
@@ -81,13 +81,13 @@ export default function UploadZone({ onStart }) {
         disabled={!file || (status?.type === 'loading')}
       >
         {status?.type === 'loading' ? (
-          <><span className={styles.spinner}/> Starting…</>
+          <><span className={styles.spinner}/> Starting transfer…</>
         ) : (
           <>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16">
-              <path d="M12 4v16m8-8H4"/>
+              <path d="m6 12 4 4 8-8"/>
             </svg>
-            Start Download
+            Start transfer
           </>
         )}
       </button>

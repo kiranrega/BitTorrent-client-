@@ -3,7 +3,6 @@ import { formatBytes, formatETA, statusMeta } from '../utils'
 import styles from './JobCard.module.css'
 
 export default function JobCard({ job }) {
-  const prevProgressRef = useRef(job.progress)
   const cardRef = useRef(null)
   const isNew = useRef(true)
   const [isLoading, setIsLoading] = useState(false)
@@ -25,12 +24,13 @@ export default function JobCard({ job }) {
   const isDone = job.status === 'complete'
   const isError = job.status === 'error'
   const isStopped = job.status === 'stopped'
+  const progressLabel = pct >= 100 ? 'Ready' : `${pct.toFixed(1)}%`
 
   const barColor = isDone
-    ? 'var(--accent)'
+    ? 'linear-gradient(90deg, #d9a94b 0%, #f0d38f 100%)'
     : isError
       ? 'var(--red)'
-      : `linear-gradient(90deg, #4a9ef0 0%, var(--accent) 100%)`
+      : 'linear-gradient(90deg, #7aa5ff 0%, #e9b849 100%)'
 
   const handleControl = async (action) => {
     setIsLoading(true)
@@ -90,7 +90,6 @@ export default function JobCard({ job }) {
 
   return (
     <article ref={cardRef} className={`${styles.card} ${isDone ? styles.done : ''} ${isError ? styles.err : ''}`}>
-      {/* Top row */}
       <div className={styles.topRow}>
         <div className={styles.meta}>
           <div className={styles.nameRow}>
@@ -102,9 +101,12 @@ export default function JobCard({ job }) {
           </div>
           <p className={styles.path}>{job.outputPath || '—'}</p>
         </div>
+        <div className={styles.progressMeta}>
+          <span className={styles.progressValue}>{progressLabel}</span>
+          <span className={styles.progressLabel}>{isDone ? 'Completed' : eta ? `ETA ${eta}` : 'Awaiting peers'}</span>
+        </div>
       </div>
 
-      {/* Progress bar */}
       <div className={styles.barTrack}>
         <div
           className={`${styles.barFill} ${isActive ? styles.animated : ''}`}
@@ -112,11 +114,10 @@ export default function JobCard({ job }) {
         />
       </div>
 
-      {/* Stats grid */}
       <div className={styles.stats}>
         <Stat label="Progress" value={`${pct.toFixed(1)}%`} sub={eta ? `ETA ${eta}` : null} highlight={isDone} />
         <Stat
-          label="Speed"
+          label="Throughput"
           value={`${(job.speedKbps || 0).toFixed(1)}`}
           unit="KB/s"
           highlight={isActive && job.speedKbps > 0}
@@ -129,7 +130,6 @@ export default function JobCard({ job }) {
         />
       </div>
 
-      {/* Control buttons */}
       {(isActive || isPaused) && !isDone && !isStopped && (
         <div className={styles.controls}>
           {isActive && (
@@ -139,7 +139,7 @@ export default function JobCard({ job }) {
               disabled={isLoading}
               title="Pause download"
             >
-              ⏸ Pause
+              Pause
             </button>
           )}
           {isPaused && (
@@ -149,7 +149,7 @@ export default function JobCard({ job }) {
               disabled={isLoading}
               title="Resume download"
             >
-              ▶ Resume
+              Resume
             </button>
           )}
           <button
@@ -158,7 +158,7 @@ export default function JobCard({ job }) {
             disabled={isLoading}
             title="Stop download"
           >
-            ⏹ Stop
+            Stop
           </button>
           <button
             className={`${styles.btn} ${styles.delete}`}
@@ -166,12 +166,11 @@ export default function JobCard({ job }) {
             disabled={isLoading}
             title="Delete download"
           >
-            🗑 Delete
+            Remove
           </button>
         </div>
       )}
 
-      {/* Delete button for completed/stopped/error downloads */}
       {(isDone || isStopped || isError) && (
         <div className={styles.controls}>
           <button
@@ -180,7 +179,7 @@ export default function JobCard({ job }) {
             disabled={isLoading}
             title="Delete download"
           >
-            🗑 Delete
+            Remove
           </button>
         </div>
       )}

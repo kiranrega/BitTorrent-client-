@@ -1,257 +1,407 @@
 .root {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  position: relative;
 }
 
-/* ── Header ── */
 .header {
   position: sticky;
   top: 0;
-  z-index: 100;
-  background: rgba(10,11,13,0.85);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
+  z-index: 20;
+  backdrop-filter: blur(22px);
+  background: rgba(14, 14, 17, 0.72);
+  border-bottom: 1px solid rgba(236, 226, 206, 0.08);
 }
 
 .headerInner {
-  max-width: 1200px;
+  width: min(1280px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 18px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 18px;
 }
 
-.wordmark {
+.brandBlock {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .logoMark {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(233, 184, 73, 0.16), rgba(233, 184, 73, 0.04)),
+    rgba(255, 255, 255, 0.02);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
 }
 
 .appName {
   font-family: var(--font-sans);
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ink);
 }
 
-/* ── Main ── */
 .main {
-  max-width: 1200px;
+  width: min(1280px, calc(100% - 40px));
   margin: 0 auto;
-  padding: 52px 24px 80px;
-  width: 100%;
+  padding: 42px 0 88px;
 }
 
-/* ── Hero ── */
 .hero {
-  margin-bottom: 52px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr);
+  gap: 26px;
+  align-items: stretch;
+  margin-bottom: 34px;
+}
+
+.heroCopy,
+.heroPanelFrame,
+.panel,
+.counter,
+.empty,
+.jobSection {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(236, 226, 206, 0.1);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01)),
+    rgba(13, 13, 15, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 30px 80px rgba(0, 0, 0, 0.22);
+}
+
+.heroCopy {
+  padding: 44px;
+  border-radius: 34px;
+}
+
+.heroCopy::before,
+.heroPanelFrame::before,
+.panel::before,
+.jobSection::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at top left, rgba(233, 184, 73, 0.16), transparent 34%),
+    linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.03) 50%, transparent 65%);
+  opacity: 0.8;
 }
 
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 14px;
-  opacity: 0.8;
+  color: var(--accent-soft);
+  margin-bottom: 16px;
 }
 
 .heading {
-  font-family: var(--font-sans);
-  font-size: clamp(3.2rem, 9vw, 7.5rem);
-  font-weight: 800;
-  line-height: 0.9;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-size: clamp(4.2rem, 8vw, 7.4rem);
+  line-height: 0.92;
+  font-weight: 500;
+  letter-spacing: -0.05em;
   color: var(--ink);
+  max-width: 9ch;
   margin-bottom: 20px;
-  /* Subtle gradient on text */
-  background: linear-gradient(160deg, #e8eaf0 30%, rgba(232,234,240,0.55) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .subheading {
-  font-size: 1rem;
-  line-height: 1.6;
+  max-width: 48ch;
+  font-size: 1.05rem;
+  line-height: 1.7;
   color: var(--muted-2);
-  max-width: 52ch;
 }
 
-.subheading code {
+.heroStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.metric {
+  padding: 18px 18px 16px;
+  border-radius: 22px;
+  background: rgba(248, 240, 224, 0.035);
+  border: 1px solid rgba(236, 226, 206, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metricLabel,
+.counterLabel,
+.jobsMeta,
+.signalLabel,
+.panelEyebrow {
   font-family: var(--font-mono);
-  font-size: 0.9em;
-  color: var(--accent);
-  background: var(--accent-dim);
-  padding: 1px 6px;
-  border-radius: 5px;
+  font-size: 0.68rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-/* ── Two-col layout ── */
+.metricValue {
+  font-family: var(--font-sans);
+  font-size: clamp(1.35rem, 3vw, 2.1rem);
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.metricDetail {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--muted-2);
+}
+
+.heroPanel {
+  min-width: 0;
+}
+
+.heroPanelFrame {
+  height: 100%;
+  border-radius: 30px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+}
+
+.signalList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+}
+
+.signalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(236, 226, 206, 0.08);
+}
+
+.signalRow:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.signalValue {
+  font-size: 0.92rem;
+  color: var(--ink);
+}
+
+.signalMuted {
+  color: var(--muted-2);
+}
+
 .layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
 
-/* ── Sidebar ── */
 .sidebar {
   position: sticky;
-  top: 72px;
+  top: 92px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 22px;
-}
-
-.panelEyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 6px;
+  border-radius: 28px;
+  padding: 28px;
 }
 
 .panelTitle {
-  font-family: var(--font-sans);
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 0.95;
+  font-weight: 500;
+  letter-spacing: -0.04em;
   color: var(--ink);
-  margin-bottom: 0;
+  margin: 10px 0 12px;
+  max-width: 10ch;
 }
 
-.divider {
-  height: 1px;
-  background: var(--border);
-  margin: 18px 0;
+.panelText {
+  color: var(--muted-2);
+  line-height: 1.65;
+  margin-bottom: 22px;
+  max-width: 34ch;
 }
 
-/* ── Counters ── */
-.counters {
+.summaryRail {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .counter {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 22px;
+  padding: 18px;
+  min-height: 126px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  transition: border-color 0.2s;
+  justify-content: space-between;
 }
-
-.counter:hover { border-color: var(--border-2); }
 
 .counterVal {
-  font-family: var(--font-mono);
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 0.9;
   color: var(--ink);
-  transition: color 0.3s;
 }
 
-.counterAccent { color: var(--accent); }
-.counterError  { color: var(--red); }
-
-.counterLabel {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.counterAccent {
+  color: var(--accent);
 }
 
-/* ── Job section ── */
+.counterError {
+  color: var(--red);
+}
+
 .jobSection {
-  min-width: 0;
+  border-radius: 34px;
+  padding: 28px;
 }
 
 .jobsHeader {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .jobs {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-/* ── Empty state ── */
 .empty {
+  border-radius: 28px;
+  padding: 72px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 64px 24px;
-  border: 1px dashed var(--border);
-  border-radius: 20px;
   text-align: center;
 }
 
 .emptyIcon {
-  width: 44px;
-  height: 44px;
-  color: var(--muted);
-  opacity: 0.5;
+  width: 52px;
+  height: 52px;
+  color: var(--accent-soft);
+  margin-bottom: 18px;
 }
 
 .emptyTitle {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  color: var(--muted-2);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  margin-bottom: 12px;
 }
 
 .emptySub {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--muted);
+  max-width: 42ch;
+  color: var(--muted-2);
+  line-height: 1.6;
 }
 
-/* ── Responsive ── */
-@media (max-width: 860px) {
+@media (max-width: 1040px) {
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
   .layout {
     grid-template-columns: 1fr;
   }
+
   .sidebar {
     position: static;
-    grid-row: 1;
-  }
-  .counters {
-    grid-template-columns: repeat(4, 1fr);
   }
 }
 
-@media (max-width: 540px) {
-  .main { padding: 28px 16px 64px; }
-  .counters { grid-template-columns: repeat(2, 1fr); }
-  .headerInner { padding: 12px 16px; }
+@media (max-width: 760px) {
+  .headerInner,
+  .main {
+    width: min(100% - 28px, 1280px);
+  }
+
+  .heroCopy,
+  .heroPanelFrame,
+  .panel,
+  .jobSection {
+    padding: 24px;
+    border-radius: 24px;
+  }
+
+  .heroStats,
+  .summaryRail {
+    grid-template-columns: 1fr;
+  }
+
+  .jobsHeader {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .headerInner {
+    padding: 14px 0;
+  }
+
+  .brandBlock {
+    gap: 10px;
+  }
+
+  .logoMark {
+    width: 42px;
+    height: 42px;
+  }
+
+  .heading {
+    font-size: clamp(3.1rem, 17vw, 4.6rem);
+  }
+
+  .panelTitle {
+    font-size: 1.9rem;
+  }
+
+  .counter {
+    min-height: 100px;
+  }
 }
